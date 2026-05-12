@@ -25,7 +25,9 @@ param softDeleteRetentionInDays int = 90
 @description('Tags to apply to resources')
 param tags object = {}
 
-var keyVaultName = '${prefix}-kv-${environment}'
+// Key Vault names must be globally unique (max 24 chars) — append uniqueString suffix
+var uniqueSuffix = uniqueString(resourceGroup().id)
+var keyVaultName = '${prefix}-kv-${environment}-${uniqueSuffix}'
 
 resource keyVault 'Microsoft.KeyVault/vaults@2023-07-01' = {
   name: keyVaultName

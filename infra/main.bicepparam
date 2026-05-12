@@ -13,8 +13,8 @@ param environment = 'dev'
 param vnetAddressPrefix = '10.0.0.0/16'
 param apimSubnetPrefix = '10.0.1.0/24'
 param aksSubnetPrefix = '10.0.2.0/22'
-param privateEndpointSubnetPrefix = '10.0.6.0/24'
-param bastionSubnetPrefix = '10.0.7.0/26'
+param privateEndpointSubnetPrefix = '10.0.8.0/24'
+param bastionSubnetPrefix = '10.0.9.0/26'
 
 // APIM
 param apimPublisherEmail = 'admin@contoso.com'

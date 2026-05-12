@@ -1,10 +1,10 @@
 // Main Bicep Orchestrator — AFD → APIM → AKS (Private Link) Architecture
 // Deploys all modules in correct dependency order
 //
-// Architecture: Internet → AFD (Premium + WAF) → Private Link → APIM (Internal) → Private Link Service → AKS (Internal LB)
-// All inter-service traffic stays on Azure backbone. No public IPs on APIM or backend.
+// Architecture: Internet → AFD (Premium + WAF) → Private Link → APIM (None VNet type + PE) → Private Link Service → AKS (Internal LB)
+// APIM uses virtualNetworkType 'None' with Private Endpoints (Internal VNet type blocks PE creation).
+// All inter-service traffic stays on Azure backbone. No public IPs on backend.
 //
-// Deployment note: APIM in internal mode takes 30-45 minutes to deploy.
 // After deployment, approve the AFD Private Endpoint connection on APIM manually or via script.
 
 targetScope = 'resourceGroup'
@@ -40,10 +40,10 @@ param apimSubnetPrefix string = '10.0.1.0/24'
 param aksSubnetPrefix string = '10.0.2.0/22'
 
 @description('Private Endpoints subnet address prefix')
-param privateEndpointSubnetPrefix string = '10.0.6.0/24'
+param privateEndpointSubnetPrefix string = '10.0.8.0/24'
 
 @description('Bastion subnet address prefix')
-param bastionSubnetPrefix string = '10.0.7.0/26'
+param bastionSubnetPrefix string = '10.0.9.0/26'
 
 // ─── APIM Parameters ──────────────────────────────────────────────────────────
 
@@ -126,6 +126,7 @@ module privateDnsZones 'modules/networking/private-dns-zones.bicep' = {
   name: 'deploy-private-dns-zones'
   params: {
     vnetId: networking.outputs.vnetId
+    location: location
     tags: tags
   }
 }
@@ -176,7 +177,7 @@ module aksPrivateLinkService 'modules/aks/private-link-service.bicep' = if (!emp
 
 // ─── Phase 3: API Management ─────────────────────────────────────────────────
 
-// 3.1 APIM Instance (Internal mode, stv2)
+// 3.1 APIM Instance (Private Endpoint connectivity, no VNet integration)
 module apim 'modules/apim/apim.bicep' = {
   name: 'deploy-apim'
   params: {
@@ -186,7 +187,6 @@ module apim 'modules/apim/apim.bicep' = {
     publisherEmail: apimPublisherEmail
     publisherName: apimPublisherName
     skuName: apimSkuName
-    apimSubnetId: networking.outputs.apimSubnetId
     workspaceId: logAnalytics.outputs.workspaceId
     tags: tags
   }
@@ -240,7 +240,6 @@ module frontDoor 'modules/front-door/afd.bicep' = {
     prefix: prefix
     environment: environment
     wafPolicyId: wafPolicy.outputs.wafPolicyId
-    apimPrivateEndpointId: apimPrivateEndpoint.outputs.privateEndpointId
     apimHostname: '${prefix}-apim-${environment}.azure-api.net'
     apimPrivateLinkServiceId: apim.outputs.apimId
     tags: tags

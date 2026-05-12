@@ -10,9 +10,6 @@ param environment string
 @description('Resource ID of the WAF policy to associate')
 param wafPolicyId string
 
-@description('Resource ID of the APIM private endpoint')
-param apimPrivateEndpointId string
-
 @description('APIM hostname (e.g., demo-apim-dev.azure-api.net)')
 param apimHostname string
 
@@ -22,8 +19,10 @@ param apimPrivateLinkServiceId string
 @description('Tags to apply to resources')
 param tags object = {}
 
-var afdProfileName = '${prefix}-afd-${environment}'
-var endpointName = '${prefix}-endpoint-${environment}'
+// AFD names must be globally unique — append uniqueString suffix
+var uniqueSuffix = uniqueString(resourceGroup().id)
+var afdProfileName = '${prefix}-afd-${environment}-${uniqueSuffix}'
+var endpointName = '${prefix}-endpoint-${environment}-${uniqueSuffix}'
 
 // AFD Premium Profile
 resource afdProfile 'Microsoft.Cdn/profiles@2023-05-01' = {
