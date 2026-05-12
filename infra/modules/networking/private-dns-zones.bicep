@@ -4,6 +4,9 @@
 @description('Resource ID of the VNet to link DNS zones to')
 param vnetId string
 
+@description('Azure region — used for AKS private DNS zone name')
+param location string
+
 @description('Tags to apply to resources')
 param tags object = {}
 
@@ -54,3 +57,27 @@ output apimDnsZoneId string = apimDnsZone.id
 
 @description('Resource ID of the Key Vault private DNS zone')
 output keyVaultDnsZoneId string = keyVaultDnsZone.id
+
+// Private DNS zone for AKS private cluster
+resource aksDnsZone 'Microsoft.Network/privateDnsZones@2020-06-01' = {
+  name: 'privatelink.${location}.azmk8s.io'
+  location: 'global'
+  tags: tags
+}
+
+// VNet link for AKS DNS zone
+resource aksDnsZoneVnetLink 'Microsoft.Network/privateDnsZones/virtualNetworkLinks@2020-06-01' = {
+  parent: aksDnsZone
+  name: 'link-aks'
+  location: 'global'
+  tags: tags
+  properties: {
+    virtualNetwork: {
+      id: vnetId
+    }
+    registrationEnabled: false
+  }
+}
+
+@description('Resource ID of the AKS private DNS zone')
+output aksDnsZoneId string = aksDnsZone.id
