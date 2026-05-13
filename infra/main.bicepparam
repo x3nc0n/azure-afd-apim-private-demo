@@ -2,7 +2,7 @@ using './main.bicep'
 
 // ─── ESLZ Online Landing Zone — Dev Environment Defaults ──────────────────────
 // AFD Premium → APIM (Developer, Internal) → AKS (Private Link) Architecture
-// Subscription: YOUR-SUBSCRIPTION-NAME | Region: West US 2
+// Subscription: <YOUR_SUBSCRIPTION> | Region: West US 2
 // VNet: 10.1.0.0/16 (shifted to avoid ESLZ hub 10.0.0.0/16 collision)
 
 // Global
